@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Type Drill">
+<meta name="theme-color" content="#1A1714">
+<title>⌨️ Type Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1A1714; --surface:#242019; --surface-2:#2E2820; --rule:#4A4238;
+  --ink:#EDE6D6; --ink-dim:#A89E88; --ink-faint:#6B6252;
+  --red:#C0392B; --brass:#C9A227;
+  --font:'Courier Prime','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--font);overscroll-behavior:none}
+::-webkit-scrollbar{display:none}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+@keyframes tabFadeIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.content-inner{animation:tabFadeIn .42s cubic-bezier(.22,1,.36,1)}
+
+.header{background:var(--surface-2);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:90;padding:16px 18px 0}
+.eyebrow{font-size:9.5px;letter-spacing:2px;color:var(--ink-faint)}
+.wordmark{font-weight:700;font-size:24px;letter-spacing:1px;color:var(--ink);margin:2px 0 14px}
+.wordmark span{color:var(--red)}
+.tabs{display:flex;overflow-x:auto;position:relative}
+.tab-btn{background:transparent;border:none;border-bottom:2.5px solid transparent;color:var(--ink-faint);font-family:var(--font);font-size:9.5px;font-weight:700;letter-spacing:.7px;padding:8px 14px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;transition:color .25s ease}
+.tab-btn .tab-icon{font-size:16px;opacity:.4;transition:opacity .25s ease,transform .25s cubic-bezier(.22,1,.36,1)}
+.tab-btn.active{color:var(--ink)}
+.tab-btn.active .tab-icon{opacity:1;transform:scale(1.12)}
+.tab-indicator{position:absolute;bottom:0;height:2.5px;background:var(--red);border-radius:2px;width:0;transform:translateX(0);transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1),background-color .3s ease}
+
+.content{padding:18px 16px;padding-bottom:max(50px, env(safe-area-inset-bottom))}
+.section-label{font-size:10px;letter-spacing:1.5px;color:var(--ink-faint);margin:18px 0 10px;font-weight:700}
+.section-label:first-child{margin-top:0}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px;margin-bottom:12px}
+
+.hero-card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:22px;margin-bottom:6px;text-align:center}
+.hero-title{font-weight:700;font-size:26px;color:var(--red);letter-spacing:3px}
+.hero-sub{font-size:11.5px;color:var(--ink-dim);margin-top:8px;line-height:1.6}
+
+.lesson-card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:13px 15px;margin-bottom:9px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.lesson-card:active{transform:scale(.98)}
+.lesson-num{font-weight:700;font-size:18px;color:var(--ink-faint);min-width:26px}
+.lesson-info{flex:1;min-width:0}
+.lesson-card-title{font-weight:700;font-size:13.5px;color:var(--ink)}
+.lesson-card-keys{font-size:10px;color:var(--ink-dim);margin-top:2px;letter-spacing:1px}
+.lesson-best{font-weight:700;font-size:13px;color:var(--brass);flex-shrink:0}
+
+/* practice view */
+.editor-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.editor-back{background:transparent;border:none;color:var(--ink-dim);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer}
+.lesson-badge{font-size:9.5px;letter-spacing:1px;color:var(--brass);border:1px solid var(--brass);border-radius:6px;padding:4px 9px;font-weight:700}
+.lesson-title-row{margin-bottom:14px}
+.lesson-name{font-weight:700;font-size:19px;color:var(--ink)}
+.lesson-keys{font-size:10.5px;color:var(--ink-dim);letter-spacing:1px;margin-top:3px}
+.live-stats{display:flex;gap:28px;margin-bottom:16px}
+.live-stat{text-align:center}
+.live-stat span{font-weight:700;font-size:29px;color:var(--red);display:block}
+.live-stat label{font-size:9.5px;letter-spacing:1px;color:var(--ink-faint)}
+.type-display{background:rgba(46,40,32,.5);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid rgba(201,162,39,.22);box-shadow:0 8px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);border-radius:14px;padding:20px;font-size:28px;font-weight:700;line-height:2.25;letter-spacing:.7px;margin-bottom:12px;min-height:120px;white-space:pre-wrap;word-break:break-word}
+.char-correct{color:#8A8070}
+.char-wrong{color:#FF6B57;background:rgba(192,57,43,.35);border-radius:3px}
+.char-current{color:var(--bg);background:var(--brass);border-radius:3px}
+.char-pending{color:#F5EFE2}
+.typing-input{width:100%;background:var(--surface);border:1.5px solid var(--rule);color:var(--ink);border-radius:10px;padding:15px;font-family:var(--font);font-size:18px;margin-bottom:10px}
+.typing-input:focus{border-color:var(--red)}
+.clear-btn{width:100%;background:var(--surface);border:1px solid var(--rule);color:var(--ink-dim);border-radius:9px;padding:12px;font-family:var(--font);font-weight:700;font-size:13.5px;cursor:pointer}
+.duration-row{display:flex;gap:8px;margin-bottom:14px}
+.duration-btn{flex:1;background:var(--surface);border:1.5px solid var(--rule);color:var(--ink-dim);border-radius:9px;padding:9px;font-family:var(--font);font-weight:700;font-size:12px;letter-spacing:.5px;cursor:pointer}
+.duration-btn.active{border-color:var(--brass);color:var(--brass);background:rgba(201,162,39,.1)}
+.target-badge{font-size:10px;letter-spacing:.5px;color:var(--ink-faint);margin-top:10px}
+.target-badge.met{color:var(--brass);font-weight:700}
+.custom-textarea{width:100%;min-height:150px;background:var(--surface);border:1.5px solid var(--rule);color:var(--ink);border-radius:10px;padding:14px;font-family:var(--font);font-size:14px;line-height:1.7;margin-bottom:12px;resize:vertical}
+.custom-textarea:focus{border-color:var(--red)}
+
+/* results */
+.results-card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:26px 20px;text-align:center;margin-bottom:16px}
+.results-title{font-weight:700;font-size:18px;color:var(--brass);letter-spacing:1px}
+.results-lesson{font-size:12px;color:var(--ink-dim);margin-top:4px}
+.results-stats{display:flex;justify-content:center;gap:40px;margin:20px 0}
+.result-val{font-weight:700;font-size:38px;color:var(--red)}
+.result-label{font-size:9.5px;letter-spacing:1px;color:var(--ink-faint);margin-top:2px}
+.results-prev{font-size:11px;color:var(--ink-faint)}
+.btn-row{display:flex;gap:10px}
+.btn-cancel{flex:1;background:var(--surface);color:var(--ink-dim);border:1px solid var(--rule);border-radius:12px;padding:14px;font-family:var(--font);font-weight:700;font-size:14px;cursor:pointer}
+.btn-save{flex:2;color:var(--bg);border:none;border-radius:12px;padding:14px;font-family:var(--font);font-weight:700;font-size:15px;letter-spacing:.5px;cursor:pointer}
+
+/* keyboard diagram */
+.guide-title{font-weight:700;font-size:16px;color:var(--red);margin-bottom:8px}
+.guide-text{font-size:12.5px;color:var(--ink-dim);line-height:1.8}
+.keyboard{margin:14px 0}
+.kb-row{display:flex;gap:4px;margin-bottom:4px;justify-content:center}
+.kb-key{width:27px;height:32px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#1A1714;flex-shrink:0}
+.kb-key.home{box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+.kb-space{width:100%;max-width:300px;height:26px;background:var(--ink-dim);font-size:9px;letter-spacing:2px;border-radius:5px;color:#1A1714;display:flex;align-items:center;justify-content:center;font-weight:700}
+.finger-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.finger-row:last-child{border-bottom:none}
+.finger-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+.finger-name{font-size:11.5px;font-weight:700;width:96px;flex-shrink:0}
+.finger-keys{font-size:11px;color:var(--ink-dim);letter-spacing:2px}
+
+/* stats */
+.stat-row{display:flex;justify-content:space-around;text-align:center}
+.stat-val{font-weight:700;font-size:23px}
+.stat-label{font-size:8px;letter-spacing:.6px;color:var(--ink-faint);margin-top:4px}
+.session-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.session-item:last-child{border-bottom:none;padding-bottom:0}
+.session-name{font-weight:700;font-size:12.5px;color:var(--ink)}
+.session-meta{font-size:10.5px;color:var(--ink-dim);margin-top:2px}
+.empty-state{text-align:center;padding:50px 20px}
+.empty-title{font-weight:700;font-size:16px;color:var(--ink);margin-bottom:6px}
+.empty-sub{font-size:10.5px;color:var(--ink-faint);line-height:1.8}
+
+/* landscape mode */
+@media (orientation:landscape) and (max-height:520px){
+  .header{padding:8px 20px 0}
+  .wordmark{font-size:19px;margin:2px 0 8px}
+  .content{padding:12px 20px 30px;max-width:760px;margin:0 auto}
+  .hero-card{padding:14px;margin-bottom:2px}
+  .hero-title{font-size:21px}
+  .hero-sub{font-size:10.5px;margin-top:5px}
+  .type-display{min-height:70px;padding:14px;font-size:24px}
+  .live-stats{margin-bottom:10px}
+  .lesson-title-row{margin-bottom:8px}
+  .keyboard{margin:8px 0}
+}
+@media (orientation:landscape) and (min-width:700px) and (min-height:521px){
+  .content{max-width:720px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="wordmark">TYPE <span>DRILL</span></div>
+  <div class="tabs" id="tabs"></div>
+</div>
+<div class="content" id="content"></div>
+
+<script>
+const LESSONS = [
+  {id:1, level:'Beginner', title:'Left Hand Home Row', keys:'A S D F', text:'asdf asdf fdsa fdsa aa ss dd ff sa ad fa ds fad sad dad add fall falls flask flasks salad salads lass alas ask asks lads adds all fall a sad lad asks dad for a flask all lads add a salad fads sadaf dafl fasl slaf adfs fdsa asdf sad dad fall salad flask lads asks all add'},
+  {id:2, level:'Beginner', title:'Right Hand Home Row', keys:'J K L ;', text:'jkl jkl lkj lkj jj kk ll jk lk jl kj jkl kjl ljk lkj jlk kjl jlk lkj kjl jkl ljk kjl jlk lkj jkl kjl jlk ljk j;l k;j l;k ;kj ;lj j;k k;l l;j jj;; kkll ll;; jjkk kkjj lljj ;;jj jk;l kl;j lj;k ;jkl jkl; kjl; ljk; lkj; jlk;'},
+  {id:3, level:'Beginner', title:'Full Home Row', keys:'A S D F  J K L ;', text:'ask lad sad dad add all fall flask salad lass alas salsa asks lads adds falls flasks salads a lad asks a sad dad a lass falls a flask a salad falls all lads add a salsa dad has a flask a sad lass asks all dads add salads fall as lads ask dad'},
+  {id:4, level:'Beginner', title:'Home Row Sentences', keys:'Home Row', text:'a sad lad has a flask all dads ask half a glass falls add a flag as a salad a lass asks dad for a flask all salads fall as a lad adds a flask a sad dad falls a lad has a small flag all lads ask a sad lass for salsa dad has a glass and a flask'},
+  {id:5, level:'Elementary', title:'Top Row - Left Hand', keys:'Q W E R T', text:'qwert qwert trewq trewq qq ww ee rr tt qw we er rt qe wr et rw qe eq wr rw et te qt tq rq qr wt tw qwe wer ert rte tqw wqe erq rew twq wert qwer ewrt rtew wert qwe ewr rte twe qer erw twr qwert trewq qwer rewq wetr'},
+  {id:6, level:'Elementary', title:'Top Row - Right Hand', keys:'Y U I O P', text:'yuiop yuiop poiuy poiuy yy uu ii oo pp yu io op yi ou pi oy you up pup oi yo iou pyo iouy pouy yui opi puoy iyou yuop opuy iyop uyop poyu iouy up you pup oi yui pou opu yio uoi ipy poy iyu uip oyi'},
+  {id:7, level:'Elementary', title:'Top + Home Rows', keys:'Q-P  A-L', text:'the great idea is to write your draft ask for a report get ready to try it also has a quiet start today we jot a few key words the great writer had a draft ready to file people also asked for a jar treaty draft a quiet report is a great start at last today'},
+  {id:8, level:'Elementary', title:'Bottom Row - Left Hand', keys:'Z X C V B', text:'zxcvb zxcvb bvcxz bvcxz zz xx cc vv bb zx xc cv vb bz xv cz vz cv vc bx xb cz zc bv vb xz zx cvb bcv vbc xcv cvx bxc zxc cxz xzc czx bcx xcb vzc czv bzx xbz cvz zvc bxv vxb'},
+  {id:9, level:'Elementary', title:'Bottom Row - Right Hand', keys:'N M , . /', text:'nm nm mn mn nn mm n m nm mn many men name come done mine nine moon noon money name mean mine none man nun mud rum monument minimum common women unknown announcement movement nomination amendment'},
+  {id:10, level:'Intermediate', title:'Full Alphabet', keys:'A - Z', text:'the quick brown fox jumps over the lazy dog pack my box with five dozen liquor jugs the five boxing wizards jump quickly waltz bad nymph for quick jigs vex just work hard every day amazingly few discotheques provide jukeboxes crazy frederick bought many very exquisite opal jewels'},
+  {id:11, level:'Intermediate', title:'Common Words', keys:'Frequent Words', text:'the and for you are with this that have from they will can what when your just like time about would there could other after first never these think where being every under great might still such world before between another because through during without around because within always around toward however between someone anything something everyone everything nothing important different possible community government'},
+  {id:12, level:'Intermediate', title:'Numbers Row', keys:'0 - 9', text:'123 456 789 exam 2026 report page 90 chapter 12 total marks 3690 score 245 phone 98765 43210 pin code 110001 roll number 20456 admit card 78901 batch 2025 26 rank 1024 percentage 87 45 questions 100 time 120 minutes marks 500 out of 600 date 15 08 2026 section 3 4 5'},
+  {id:13, level:'Advanced', title:'Punctuation & Capitals', keys:'Shift + Symbols', text:'Hello, how are you? I am fine! Let us meet at 5 PM. Ready? Lets go! Dear Sir/Madam, Please find the attached report; kindly review it. "Best regards," she wrote. Is this correct? Yes, it is! Note: submit before 6:00 PM (sharp). Thank you very much - see you soon!'},
+  {id:14, level:'Advanced', title:'Full Sentences', keys:'All Keys', text:'Practice makes a person perfect. Government exams need daily hard work and consistent revision. Success is not final and failure is not fatal; it is the courage to continue that counts. A disciplined routine, regular mock tests, and calm confidence will help you clear any competitive exam.'},
+  {id:15, level:'Advanced', title:'Speed Paragraph', keys:'All Keys', text:'Success comes to those who work hard every single day without giving up. Stay focused, keep practicing, and your typing speed will improve steadily over time. In any competitive exam, typing speed and accuracy matter just as much as knowledge. The more you practice with real paragraphs, the more natural and fast your fingers become, until typing feels as easy as thinking.'},
+];
+
+const KEY_FINGER = {
+  '1':'lp','2':'lr','3':'lm','4':'li','5':'li','6':'ri','7':'ri','8':'rm','9':'rr','0':'rp',
+  'q':'lp','w':'lr','e':'lm','r':'li','t':'li','y':'ri','u':'ri','i':'rm','o':'rr','p':'rp',
+  'a':'lp','s':'lr','d':'lm','f':'li','g':'li','h':'ri','j':'ri','k':'rm','l':'rr',';':'rp',
+  'z':'lp','x':'lr','c':'lm','v':'li','b':'li','n':'ri','m':'ri',',':'rm','.':'rr','/':'rp'
+};
+const FINGER_COLORS = {lp:'#C0392B',lr:'#D9822B',lm:'#C9A227',li:'#6B9B47',ri:'#3B9C9C',rm:'#4A78C4',rr:'#7B5FB0',rp:'#B5539E'};
+const FINGER_NAMES = {lp:'Left Pinky',lr:'Left Ring',lm:'Left Middle',li:'Left Index',ri:'Right Index',rm:'Right Middle',rr:'Right Ring',rp:'Right Pinky'};
+const KEYBOARD_ROWS = [
+  ['1','2','3','4','5','6','7','8','9','0'],
+  ['q','w','e','r','t','y','u','i','o','p'],
+  ['a','s','d','f','g','h','j','k','l',';'],
+  ['z','x','c','v','b','n','m',',','.','/'],
+];
+
+const TABS = [
+  {key:'home', label:'LESSONS', icon:'⌨️', accent:'#C0392B'},
+  {key:'custom', label:'CUSTOM', icon:'📝', accent:'#3B9C9C'},
+  {key:'keyboard', label:'GUIDE', icon:'✋', accent:'#C9A227'},
+  {key:'stats', label:'STATS', icon:'📊', accent:'#6B9B47'},
+];
+
+const TARGET_WPM = 30;
+const TARGET_ACC = 80;
+const DURATION_OPTIONS = [5, 10]; // minutes
+
+let activeTab = 'home';
+let activeLessonId = null;
+let lessonPhase = 'practice';
+let lastResult = null;
+let selectedDuration = 5;
+let timerInterval = null;
+let customText = '';
+let typingState = {targetText:'', startTime:null, totalKeystrokes:0, correctKeystrokes:0, lastLength:0, durationSec:300, remainingSec:300};
+let results = {};
+try { results = JSON.parse(localStorage.getItem("td_results_v1") || "{}"); } catch(e){}
+function saveResults(){ try { localStorage.setItem("td_results_v1", JSON.stringify(results)); } catch(e){} }
+function getLessonById(id){
+  if(id==='custom') return {id:'custom', level:'Custom', title:'Custom Practice', keys:'Your Text', text: customText || ''};
+  return LESSONS.find(l=>l.id===id);
+}
+
+/* ---------- SOUND (mechanical keyboard click) ---------- */
+let audioCtx = null;
+function playClick(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+
+    // 1) sharp noise burst = the "clack" of a mechanical switch
+    const bufferSize = Math.floor(audioCtx.sampleRate * 0.03);
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * (1 - i/bufferSize); }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const noiseFilter = audioCtx.createBiquadFilter();
+    noiseFilter.type = 'highpass';
+    noiseFilter.frequency.value = 2200;
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.22, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now+0.045);
+    noise.connect(noiseFilter).connect(noiseGain).connect(audioCtx.destination);
+    noise.start(now);
+
+    // 2) short low "thock" body resonance right after
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(1400, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now+0.05);
+    oscGain.gain.setValueAtTime(0.1, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now+0.06);
+    osc.connect(oscGain).connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now+0.06);
+  }catch(e){}
+}
+function formatTime(sec){
+  const m = Math.floor(sec/60), s = sec%60;
+  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+function escapeHtml(str){
+  if(!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function dkey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0'); }
+function todayKey(){ return dkey(new Date()); }
+function displayDate(d){ return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short"}); }
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = TABS.map(t=>
+    `<button class="tab-btn" data-key="${t.key}" data-accent="${t.accent}" onclick="switchTab('${t.key}')"><span class="tab-icon">${t.icon}</span>${t.label}</button>`
+  ).join("") + '<div class="tab-indicator" id="tabIndicator"></div>';
+  updateTabStates();
+}
+function updateTabStates(){
+  let activeBtn = null;
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    const on = btn.getAttribute('data-key')===activeTab;
+    btn.classList.toggle('active', on);
+    if(on) activeBtn = btn;
+  });
+  const ind = document.getElementById('tabIndicator');
+  if(ind && activeBtn){
+    ind.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    ind.style.width = activeBtn.offsetWidth + 'px';
+    ind.style.background = activeBtn.getAttribute('data-accent');
+  }
+}
+function switchTab(key){
+  playClick();
+  if(activeLessonId !== null){ activeLessonId = null; lessonPhase = 'practice'; }
+  stopTimer();
+  activeTab = key;
+  updateTabStates();
+  renderContent();
+}
+
+/* ---------- HOME / LESSON LIST ---------- */
+function renderHome(){
+  let html = `<div class="hero-card">
+    <div class="hero-title">TYPE DRILL</div>
+    <div class="hero-sub">Home row se shuru karo — beginner se advanced tak,<br>bina dekhe type karna seekho</div>
+  </div>`;
+  let lvl = '';
+  LESSONS.forEach(l=>{
+    if(l.level !== lvl){ lvl = l.level; html += `<div class="section-label">${lvl.toUpperCase()}</div>`; }
+    const hist = results[l.id] || [];
+    const best = hist.length ? Math.max(...hist.map(r=>r.wpm)) : null;
+    html += `<div class="lesson-card" onclick="startLesson(${l.id})">
+      <div class="lesson-num">${String(l.id).padStart(2,'0')}</div>
+      <div class="lesson-info"><div class="lesson-card-title">${l.title}</div><div class="lesson-card-keys">${l.keys}</div></div>
+      <div class="lesson-best">${best ? best+' WPM' : '—'}</div>
+    </div>`;
+  });
+  return html;
+}
+function resetTypingState(){
+  const lesson = getLessonById(activeLessonId);
+  const durationSec = selectedDuration*60;
+  typingState = {targetText:lesson.text, startTime:null, totalKeystrokes:0, correctKeystrokes:0, lastLength:0, durationSec, remainingSec:durationSec};
+}
+function startLesson(id){ playClick(); activeLessonId = id; lessonPhase = 'practice'; resetTypingState(); renderContent(); }
+function exitLesson(){ playClick(); stopTimer(); activeLessonId = null; lessonPhase = 'practice'; renderContent(); }
+function restartLesson(){ playClick(); stopTimer(); lessonPhase = 'practice'; resetTypingState(); renderContent(); }
+function chooseDuration(mins){
+  playClick();
+  selectedDuration = mins;
+  resetTypingState();
+  renderContent();
+}
+function startCustomPractice(){
+  const ta = document.getElementById('customTextArea');
+  const text = ta ? ta.value.trim() : '';
+  if(!text) return;
+  customText = text;
+  playClick();
+  activeLessonId = 'custom';
+  lessonPhase = 'practice';
+  resetTypingState();
+  renderContent();
+}
+
+/* ---------- CUSTOM PRACTICE ---------- */
+function renderCustomTab(){
+  let html = `<div class="card">
+    <div class="guide-title">📝 Apna Paragraph Practice Karo</div>
+    <div class="guide-text">Neeche koi bhi paragraph paste ya type karo, duration choose karo, aur usi text se practice shuru karo.</div>
+  </div>`;
+  html += `<textarea id="customTextArea" class="custom-textarea" placeholder="Yahan apna paragraph paste ya type karo...">${escapeHtml(customText)}</textarea>`;
+  html += `<div class="duration-row">`;
+  DURATION_OPTIONS.forEach(m=>{
+    html += `<button class="duration-btn${selectedDuration===m?' active':''}" onclick="chooseDuration(${m})">${m} MIN</button>`;
+  });
+  html += `</div>`;
+  html += `<button class="clear-btn" style="background:var(--brass);color:var(--bg);border:none;margin-top:2px" onclick="startCustomPractice()">▶ Practice Shuru Karo</button>`;
+  return html;
+}
+
+/* ---------- PRACTICE ---------- */
+function renderPracticeView(){
+  const lesson = getLessonById(activeLessonId);
+  const started = typingState.startTime !== null;
+  const backLabel = lesson.id==='custom' ? '← Back' : '← Lessons';
+  let html = `<div class="editor-topbar"><button class="editor-back" onclick="exitLesson()">${backLabel}</button><div class="lesson-badge">${lesson.level}</div></div>`;
+  html += `<div class="lesson-title-row"><div class="lesson-name">${lesson.title}</div><div class="lesson-keys">KEYS: ${lesson.keys}</div></div>`;
+  if(!started){
+    html += `<div class="duration-row">`;
+    DURATION_OPTIONS.forEach(m=>{
+      html += `<button class="duration-btn${selectedDuration===m?' active':''}" onclick="chooseDuration(${m})">${m} MIN</button>`;
+    });
+    html += `</div>`;
+  }
+  html += `<div class="live-stats">
+    <div class="live-stat"><span id="liveWpm">0</span><label>WPM</label></div>
+    <div class="live-stat"><span id="liveAcc">100</span><label>ACCURACY %</label></div>
+    <div class="live-stat"><span id="liveTime" style="color:var(--brass)">${formatTime(typingState.remainingSec)}</span><label>TIME LEFT</label></div>
+  </div>`;
+  html += `<div class="type-display" id="charDisplay">${renderTypingDisplay('', typingState.targetText)}</div>`;
+  html += `<input type="text" class="typing-input" id="typingInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Yahan type karna shuru karo...">`;
+  html += `<button class="clear-btn" onclick="restartLesson()">🔄 Restart</button>`;
+  return html;
+}
+function renderTypingDisplay(input, target){
+  let html = '';
+  for(let i=0;i<target.length;i++){
+    let cls = 'char-pending';
+    if(i < input.length) cls = input[i]===target[i] ? 'char-correct' : 'char-wrong';
+    else if(i === input.length) cls = 'char-current';
+    html += `<span class="${cls}">${escapeHtml(target[i])}</span>`;
+  }
+  return html;
+}
+function setupTypingPractice(){
+  const input = document.getElementById('typingInput');
+  if(input){ input.value=''; input.addEventListener('input', onTypingInput); input.focus(); }
+}
+function startTimer(){
+  stopTimer();
+  timerInterval = setInterval(()=>{
+    typingState.remainingSec--;
+    const t = document.getElementById('liveTime');
+    if(t) t.textContent = formatTime(Math.max(0, typingState.remainingSec));
+    if(typingState.remainingSec<=0) finishLesson();
+  }, 1000);
+}
+function stopTimer(){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+}
+function updateLiveStats(){
+  const wpm = calculateWPM(), acc = calculateAccuracy();
+  const w = document.getElementById('liveWpm'), a = document.getElementById('liveAcc');
+  if(w) w.textContent = wpm;
+  if(a) a.textContent = acc;
+}
+function onTypingInput(e){
+  const val = e.target.value;
+  const target = typingState.targetText;
+  if(typingState.startTime===null && val.length>0){
+    typingState.startTime = Date.now();
+    startTimer();
+  }
+  if(val.length > typingState.lastLength){
+    const idx = val.length-1;
+    typingState.totalKeystrokes++;
+    if(val[idx]===target[idx]) typingState.correctKeystrokes++;
+  }
+  typingState.lastLength = val.length;
+  document.getElementById('charDisplay').innerHTML = renderTypingDisplay(val, target);
+  updateLiveStats();
+  if(val.length >= target.length){
+    // lesson text finished before time is up — loop it so practice continues till timer ends
+    e.target.value = '';
+    typingState.lastLength = 0;
+    document.getElementById('charDisplay').innerHTML = renderTypingDisplay('', target);
+  }
+}
+function calculateWPM(){
+  if(!typingState.startTime) return 0;
+  const mins = (Date.now()-typingState.startTime)/60000;
+  if(mins<=0.008) return 0;
+  return Math.round((typingState.totalKeystrokes/5)/mins);
+}
+function calculateAccuracy(){
+  return typingState.totalKeystrokes>0 ? Math.round((typingState.correctKeystrokes/typingState.totalKeystrokes)*100) : 100;
+}
+function finishLesson(){
+  stopTimer();
+  const input = document.getElementById('typingInput');
+  if(input) input.removeEventListener('input', onTypingInput);
+  const wpm = calculateWPM(), acc = calculateAccuracy();
+  const hist = results[activeLessonId] || [];
+  const prevBest = hist.length ? Math.max(...hist.map(r=>r.wpm)) : null;
+  const entry = {wpm, accuracy:acc, date:displayDate(new Date()), dateKey:todayKey(), ts:Date.now()};
+  if(!results[activeLessonId]) results[activeLessonId]=[];
+  results[activeLessonId].push(entry);
+  saveResults();
+  lastResult = {wpm, accuracy:acc, isNewBest: !prevBest || wpm>prevBest, prevBest, targetMet: wpm>=TARGET_WPM && acc>=TARGET_ACC};
+  lessonPhase = 'results';
+  renderContent();
+}
+
+/* ---------- RESULTS ---------- */
+function renderResults(){
+  const lesson = getLessonById(activeLessonId);
+  let html = `<div class="results-card">
+    <div class="results-title">${lastResult.isNewBest ? '🏆 NEW BEST!' : 'LESSON COMPLETE'}</div>
+    <div class="results-lesson">${lesson.title}</div>
+    <div class="results-stats">
+      <div><div class="result-val">${lastResult.wpm}</div><div class="result-label">WPM</div></div>
+      <div><div class="result-val">${lastResult.accuracy}%</div><div class="result-label">ACCURACY</div></div>
+    </div>`;
+  if(lastResult.prevBest) html += `<div class="results-prev">Previous best: ${lastResult.prevBest} WPM</div>`;
+  html += `<div class="target-badge${lastResult.targetMet?' met':''}">${lastResult.targetMet ? '🎯 Target achieved — '+TARGET_WPM+' WPM @ '+TARGET_ACC+'%+' : 'Goal: '+TARGET_WPM+' WPM @ '+TARGET_ACC+'%+ accuracy'}</div>`;
+  html += `</div><div class="btn-row"><button class="btn-cancel" onclick="exitLesson()">Lessons</button><button class="btn-save" style="background:var(--red)" onclick="restartLesson()">Try Again</button></div>`;
+  return html;
+}
+
+/* ---------- KEYBOARD GUIDE ---------- */
+function renderKeyboard(){
+  let html = '<div class="keyboard">';
+  KEYBOARD_ROWS.forEach(row=>{
+    html += '<div class="kb-row">';
+    row.forEach(k=>{
+      const color = FINGER_COLORS[KEY_FINGER[k]];
+      const isHome = (k==='f'||k==='j');
+      html += `<div class="kb-key${isHome?' home':''}" style="background:${color}">${k.toUpperCase()}</div>`;
+    });
+    html += '</div>';
+  });
+  html += '<div class="kb-row"><div class="kb-space">SPACE — dono thumbs</div></div></div>';
+  return html;
+}
+function renderKeyboardTab(){
+  let html = `<div class="card">
+    <div class="guide-title">✋ Hand Position Set Karo</div>
+    <div class="guide-text">Apni <b>dono index fingers</b> ko <b>F</b> aur <b>J</b> key par rakho — inme chhoti si bump hoti hai (neeche dark line dikh rahi hai), isse tum unhe bina dekhe dhoondh sakte ho.<br><br>Baaki fingers apne aap agal-bagal ki home row keys par araam se aa jayengi — left hand: A S D F, right hand: J K L ; — aur dono thumbs space bar par.<br><br>Har lesson mein wahi finger use karo jo us key ke rang se match kare, neeche list mein dekho.</div>
+  </div>`;
+  html += `<div class="section-label">FINGER MAP</div>`;
+  html += renderKeyboard();
+  html += `<div class="section-label">KAUN SI FINGER, KAUN SI KEY</div><div class="card">`;
+  Object.keys(FINGER_NAMES).forEach(f=>{
+    const keys = Object.keys(KEY_FINGER).filter(k=>KEY_FINGER[k]===f).map(k=>k.toUpperCase()).join(' ');
+    html += `<div class="finger-row"><span class="finger-dot" style="background:${FINGER_COLORS[f]}"></span><span class="finger-name">${FINGER_NAMES[f]}</span><span class="finger-keys">${keys}</span></div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+/* ---------- STATS ---------- */
+function renderStatsTab(){
+  const all = [];
+  Object.keys(results).forEach(lid=>(results[lid]||[]).forEach(r=>all.push({...r, lessonId:lid})));
+  if(!all.length) return `<div class="empty-state"><div class="empty-title">ABHI KUCH PRACTICE NAHI</div><div class="empty-sub">Koi bhi lesson start karo<br>aur apni speed track karna shuru karo</div></div>`;
+  const bestWpm = Math.max(...all.map(r=>r.wpm));
+  const avgAcc = Math.round(all.reduce((a,r)=>a+r.accuracy,0)/all.length);
+  const uniq = new Set(all.filter(r=>r.lessonId!=='custom').map(r=>r.lessonId)).size;
+  let html = `<div class="card stat-row">
+    <div><div class="stat-val" style="color:var(--red)">${bestWpm}</div><div class="stat-label">BEST<br>WPM</div></div>
+    <div><div class="stat-val" style="color:var(--brass)">${avgAcc}%</div><div class="stat-label">AVG<br>ACCURACY</div></div>
+    <div><div class="stat-val" style="color:var(--ink)">${uniq}/${LESSONS.length}</div><div class="stat-label">LESSONS<br>DONE</div></div>
+  </div>`;
+  html += `<div class="section-label">RECENT ATTEMPTS</div><div class="card">`;
+  all.slice().reverse().slice(0,12).forEach(r=>{
+    const lesson = r.lessonId==='custom' ? {title:'Custom Practice'} : LESSONS.find(l=>l.id==r.lessonId);
+    html += `<div class="session-item"><div style="flex:1"><div class="session-name">${lesson?lesson.title:'Lesson'}</div><div class="session-meta">${r.date}</div></div><div style="text-align:right"><div style="font-weight:700;color:var(--red)">${r.wpm} WPM</div><div class="session-meta">${r.accuracy}% acc</div></div></div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+/* ---------- ROUTER ---------- */
+function renderContent(){
+  const el = document.getElementById("content");
+  let inner = '';
+  if(activeLessonId !== null){
+    inner = lessonPhase==='results' ? renderResults() : renderPracticeView();
+  } else if(activeTab==='home') inner = renderHome();
+  else if(activeTab==='custom') inner = renderCustomTab();
+  else if(activeTab==='keyboard') inner = renderKeyboardTab();
+  else if(activeTab==='stats') inner = renderStatsTab();
+  el.innerHTML = '<div class="content-inner">'+inner+'</div>';
+  if(activeLessonId !== null && lessonPhase==='practice') setupTypingPractice();
+}
+
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>
